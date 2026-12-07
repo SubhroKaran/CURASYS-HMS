@@ -1,18 +1,6 @@
-# Dependencies
 node_modules/
-
-# Environment variables and secrets
 .env
-.env.*
-!.env.example
-
-# Build files
+backend/.env
+frontend/.env
 dist/
-build/
-
-# Logs
-*.log
-npm-debug.log*
-
-# System files
 .DS_Store

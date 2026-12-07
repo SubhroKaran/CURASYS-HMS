@@ -1,46 +1,55 @@
-
 import mongoose from 'mongoose';
 
 const appointmentSchema = new mongoose.Schema({
-
     patient: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Patient',
+        ref: 'User',
         required: true
     },
-
     doctor: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Doctor',
+        ref: 'User',
         required: true
     },
-
+    department: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Department',
+        required: true
+    },
     appointmentDate: {
         type: Date,
         required: true
     },
-
-    appointmentTime: {
+    timeSlot: {
         type: String,
-        required: true
+        required: true,
+        trim: true // e.g., "10:00 AM", "10:30 AM"
     },
-
     reason: {
         type: String,
-        required: true
+        trim: true
     },
-
     status: {
         type: String,
-        enum: ['Pending', 'Confirmed', 'Completed', 'Cancelled'],
-        default: 'Pending'
+        enum: ['scheduled', 'checked-in', 'completed', 'cancelled'],
+        default: 'scheduled'
+    },
+    consultationFee: {
+        type: Number,
+        required: true
+    },
+    paymentStatus: {
+        type: String,
+        enum: ['pending', 'paid'],
+        default: 'pending'
     }
-
 }, { timestamps: true });
 
-const Appointment = mongoose.model(
-    'Appointment',
-    appointmentSchema
+// Prevent double-booking the same doctor at the exact same date & time slot
+appointmentSchema.index(
+    { doctor: 1, appointmentDate: 1, timeSlot: 1 },
+    { unique: true, partialFilterExpression: { status: { $ne: 'cancelled' } } }
 );
 
+const Appointment = mongoose.model('Appointment', appointmentSchema);
 export default Appointment;
